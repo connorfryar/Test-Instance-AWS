@@ -22,7 +22,7 @@ resource "aws_instance" "TestInstanceInstance" {
   subnet_id                   = aws_subnet.mainSubnet.id
   ami                         = data.aws_ami.Ubuntu["amd64"].id
   instance_type               = var.InstanceType
-  security_groups             = [aws_security_group.TestInstanceSG.id]
+  vpc_security_group_ids      = [aws_security_group.TestInstanceSG.id]
   associate_public_ip_address = true
   availability_zone           = "us-east-1a"
 
@@ -40,8 +40,10 @@ resource "aws_instance" "TestInstanceInstance" {
     # Possible to do ebs attachment here
     # https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance#tag-guide
   }
+  # No ignore_changes: a newer hc-base AMI must replace the instance so it picks up
+  # required security agents (Tenable Nessus, HC-COMPUTE-017).
   lifecycle {
-    ignore_changes = all
+    create_before_destroy = true
   }
 
 }
